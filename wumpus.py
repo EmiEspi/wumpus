@@ -1,25 +1,29 @@
 import pygame
 import poligons
-
+import math 
 # Setup de Pygame
 pygame.init()
 screen = pygame.display.set_mode((720, 720))
 clock = pygame.time.Clock()
 running = True
 dt = 0
-
+radio_vertice = 15
+mensaje = "" #para mostrar al dar click en algún vertice
+fuente = pygame.font.Font(None, 25) 
 player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
-
+mx, my = 0, 0
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
+    #detectar clicks
+    if event.type == pygame.MOUSEBUTTONDOWN:
+        mx, my = event.pos
     # fill the screen with a color to wipe away anything from last frame
     screen.fill("black")
-
+    
     #Vertices:
     pentagono   = poligons.shape_poligon( 5, screen.get_width() / 2, screen.get_height() / 2, 160)
     decagono    = poligons.shape_poligon(10, screen.get_width() / 2, screen.get_height() / 2, 320)
@@ -29,6 +33,17 @@ while running:
     # Decagono:
     pygame.draw.polygon(screen, (255, 255, 255), decagono, 5)
     
+    #revisar pentagono
+    for i, v in enumerate(pentagono):
+        dist = math.hypot(mx - v[0], my - v[1])
+        if dist <= radio_vertice:
+            mensaje = f"Hiciste click en el vertice del {i} del pentagono"
+    #revisar decagono
+    for i, v in enumerate(decagono):
+        dist = math.hypot(mx - v[0], my - v[1])
+        if dist <= radio_vertice:
+            mensaje = f"Hiciste click en el vertice del {i} del decagono"
+
     # Unión de los vértices del pentagono:
     for i in range(len(pentagono)):
         pygame.draw.line(screen, (255, 255, 255), pentagono[i], decagono[2*i], 5)
@@ -41,7 +56,11 @@ while running:
             pygame.draw.circle(screen, (255, 255, 255), decagono[i], 15)
 
     pygame.draw.circle(screen, "red", player_pos, 20)
-
+    #mostrar mensaje si existe
+    if mensaje:
+        text = fuente.render(mensaje, True, (255, 255, 0))
+        screen.blit(text, (mx, my))
+        
     keys = pygame.key.get_pressed()
     if keys[pygame.K_w]:
         player_pos.y -= 300 * dt
